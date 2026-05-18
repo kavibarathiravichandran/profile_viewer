@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GitHub Profile Viewer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f2f2f2;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      margin-top: 50px;
+    }
+
+    input {
+      padding: 10px;
+      width: 250px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      background: #333;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    .card {
+      background: white;
+      width: 300px;
+      margin: 20px auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    img {
+      border-radius: 50%;
+      width: 100px;
+    }
+
+    .error {
+      color: red;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>GitHub Profile Viewer</h1>
+    <input type="text" id="username" placeholder="Enter GitHub username">
+    <button onclick="getProfile()">Search</button>
+
+    <div id="profile"></div>
+    <div id="error" class="error"></div>
+  </div>
+
+  <script>
+    function getProfile() {
+      const username = document.getElementById("username").value;
+      const profileDiv = document.getElementById("profile");
+      const errorDiv = document.getElementById("error");
+
+      profileDiv.innerHTML = "";
+      errorDiv.innerHTML = "";
+
+      if (username === "") {
+        errorDiv.innerHTML = "Please enter a username!";
+        return;
+      }
+
+      fetch(`https://api.github.com/users/${username}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error("User not found");
+          }
+          return response.json();
+        })
+        .then(data => {
+          profileDiv.innerHTML = `
+            <div class="card">
+              <img src="${data.avatar_url}" alt="Profile Image">
+              <h2>${data.name || data.login}</h2>
+              <p>${data.bio || "No bio available"}</p>
+              <p><strong>Followers:</strong> ${data.followers}</p>
+              <p><strong>Following:</strong> ${data.following}</p>
+              <p><strong>Public Repos:</strong> ${data.public_repos}</p>
+              <a href="${data.html_url}" target="_blank">View Profile</a>
+            </div>
+          `;
+        })
+        .catch(error => {
+          errorDiv.innerHTML = error.message;
+        });
+    }
+  </script>
+
+</body>
+</html>
